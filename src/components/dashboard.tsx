@@ -95,7 +95,7 @@ export function Dashboard() {
 
   return (
     <div className="scroll-thin h-full overflow-y-auto">
-      <div className="mx-auto max-w-7xl space-y-6 p-6">
+      <div className="mx-auto max-w-7xl space-y-6 p-6 max-md:space-y-4 max-md:p-3">
         <PageHeader
           title={`${greeting}, ${profile.full_name.split(" ")[0]}`}
           subtitle={new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}
@@ -107,14 +107,14 @@ export function Dashboard() {
         />
 
         {/* headline numbers */}
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 max-md:gap-3 lg:grid-cols-4">
           <Stat icon={<MessageCircleWarning className="h-5 w-5" />} tone="amber" label="Guests waiting for a reply" value={waiting.length} hint={waiting[0] ? `Longest: ${timeAgo(waiting[0].last_inbound_at)}` : "All answered"} loading={loading} />
           <Stat icon={<InboxIcon className="h-5 w-5" />} tone="indigo" label="Open conversations" value={active.length} hint={escalated ? `${escalated} need a manager · ${unread} unread` : `${unread} unread`} loading={loading} />
           <Stat icon={<Clock3 className="h-5 w-5" />} tone="sky" label="Average reply time" value={minutesLabel(replyMinutes)} hint="Last 30 days" loading={loading} />
           <Stat icon={<AlarmClock className="h-5 w-5" />} tone="red" label="Overdue tasks" value={overdue.length} hint={`${tasks.length} open tasks`} loading={loading} />
         </div>
 
-        <div className="grid gap-4 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           {/* waiting longest */}
           <Card title="Waiting longest" action={<Link href="/inbox" className="text-xs font-medium text-indigo-600 hover:underline">View all</Link>} className="lg:col-span-2">
             {waiting.length === 0 ? (
@@ -158,7 +158,7 @@ export function Dashboard() {
           </Card>
         </div>
 
-        <div className="grid gap-4 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           <Card title="Open conversations by channel">
             <BarList rows={byChannel} unit="conversation" />
           </Card>
@@ -206,9 +206,9 @@ const TONES = {
 
 function Stat({ icon, label, value, hint, tone, loading }: { icon: ReactNode; label: string; value: ReactNode; hint: string; tone: keyof typeof TONES; loading: boolean }) {
   return (
-    <div className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
+    <div className="min-w-0 rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200 max-md:p-3">
       <div className="flex items-center gap-3">
-        <span className={cx("flex h-9 w-9 items-center justify-center rounded-lg", TONES[tone])}>{icon}</span>
+        <span className={cx("flex h-9 w-9 shrink-0 items-center justify-center rounded-lg max-md:hidden", TONES[tone])}>{icon}</span>
         <p className="text-sm text-slate-500">{label}</p>
       </div>
       <p className="mt-3 text-3xl font-semibold tracking-tight text-slate-900 tabular-nums">

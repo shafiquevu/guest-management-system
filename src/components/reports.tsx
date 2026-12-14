@@ -81,13 +81,13 @@ export function Reports() {
               </p>
             )}
 
-            <div className="grid gap-5 lg:grid-cols-2">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
               <BucketTable title="By staff member" rows={report.byStaff} label={(k) => k} />
               <BucketTable title="By channel" rows={report.byChannel} label={(k) => CHANNEL_LABEL[k] ?? k} />
             </div>
             <BucketTable title="By property" rows={report.byProperty} label={(k) => k} />
 
-            <div className="grid gap-5 lg:grid-cols-2">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
               <WaitList title="Slowest replies" rows={report.slowest} empty="No replies in this period." />
               <WaitList title="Still waiting for a reply" rows={report.stillWaiting} empty="Nobody is waiting." tone="amber" />
             </div>
