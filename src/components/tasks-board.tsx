@@ -159,13 +159,13 @@ export function TasksBoard() {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="border-b border-slate-200 bg-white px-6 py-5">
+      <div className="border-b border-slate-200 bg-white px-6 py-5 max-md:px-3 max-md:py-3">
         <PageHeader
           title="Tasks"
           subtitle="Guest requests and jobs for the team. Tasks created from a conversation link back to the guest."
           actions={
             <>
-              <div className="w-56">
+              <div className="w-56 max-md:w-44">
                 <Tabs value={view} onChange={setView} items={[{ key: "all", label: "Everyone" }, { key: "mine", label: "Mine" }]} />
               </div>
               {canWrite && (
@@ -190,7 +190,7 @@ export function TasksBoard() {
               <span className="text-sm font-medium text-slate-700">Details <span className="font-normal text-slate-400">(optional)</span></span>
               <textarea value={details} onChange={(e) => setDetails(e.target.value)} rows={3} className={cx(field, "mt-1 resize-y")} />
             </label>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <label className="block">
                 <span className="text-sm font-medium text-slate-700">Priority</span>
                 <select value={priority} onChange={(e) => setPriority(e.target.value)} className={cx(field, "mt-1 capitalize")}>
@@ -220,11 +220,11 @@ export function TasksBoard() {
 
       {/* Like a pipeline board: the page stays put, each column scrolls on its own,
           and narrow screens scroll sideways between columns. */}
-      <div className="scroll-thin flex min-h-0 flex-1 gap-4 overflow-x-auto p-6">
+      <div className="scroll-thin flex min-h-0 flex-1 gap-4 overflow-x-auto p-6 max-md:snap-x max-md:snap-mandatory max-md:gap-3 max-md:p-3">
         {COLUMNS.map((col) => {
           const items = tasks.filter((t) => col.key.includes(t.status));
           return (
-            <div key={col.label} className="flex min-h-0 min-w-72 flex-1 flex-col rounded-xl bg-slate-100/70 p-2">
+            <div key={col.label} className="flex min-h-0 min-w-72 flex-1 flex-col rounded-xl bg-slate-100/70 p-2 max-md:min-w-[calc(100vw-6rem)] max-md:snap-start">
               <div className="flex shrink-0 items-center justify-between px-2 py-1.5">
                 <h2 className="text-sm font-semibold text-slate-700">{col.label}</h2>
                 <span className="rounded-full bg-white px-2 text-xs font-medium text-slate-600 shadow-sm">{items.length}</span>

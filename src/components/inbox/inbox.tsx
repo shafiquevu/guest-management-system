@@ -52,7 +52,13 @@ export function Inbox() {
   const [previews, setPreviews] = useState<Record<string, { body: string; outbound: boolean; sentBy: string | null }>>({});
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedIdRaw] = useState<string | null>(null);
+  // Below xl the guest panel has no room: it opens as a sheet over the chat.
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const setSelectedId = useCallback((id: string | null) => {
+    setSelectedIdRaw(id);
+    setDetailsOpen(false);
+  }, []);
   const [staff, setStaff] = useState<StaffOption[]>([]);
   const [properties, setProperties] = useState<{ id: string; name: string }[]>([]);
 
@@ -293,7 +299,7 @@ export function Inbox() {
       setConversations((cs) => (cs.some((c) => c.id === linked) ? cs : [data as unknown as ConversationRow, ...cs]));
       setTab("all");
     });
-  }, [linked, loading, conversations, supabase, inTab, tab]);
+  }, [linked, loading, conversations, supabase, inTab, tab, setSelectedId]);
   useEffect(() => {
     if (linked && selectedId === linked) {
       document.getElementById(`conv-${linked}`)?.scrollIntoView({ block: "center" });
@@ -554,7 +560,14 @@ export function Inbox() {
       {/* ── thread ── */}
       <section className={cx("flex min-h-0 flex-col bg-slate-50", !selected && "max-md:hidden")}>
         {selected ? (
-          <Thread key={selected.id} conversation={selected} staff={staff} onChanged={load} onBack={() => setSelectedId(null)} />
+          <Thread
+            key={selected.id}
+            conversation={selected}
+            staff={staff}
+            onChanged={load}
+            onBack={() => setSelectedId(null)}
+            onDetails={() => setDetailsOpen(true)}
+          />
         ) : (
           <EmptyState
             icon={<MessageSquareText className="h-5 w-5" />}
@@ -568,6 +581,27 @@ export function Inbox() {
       <aside className="scroll-thin relative min-h-0 overflow-y-auto border-l border-slate-200 bg-white max-xl:hidden">
         {selected && <DetailsPanel key={selected.id} conversation={selected} onChanged={load} />}
       </aside>
+
+      {/* the same panel as a sheet on narrower screens (phones, tablets, small laptops) */}
+      {selected && detailsOpen && (
+        <div className="fixed inset-0 z-40 flex justify-end bg-slate-900/40 xl:hidden" onClick={() => setDetailsOpen(false)}>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Guest details"
+            className="scroll-thin relative h-full w-full max-w-sm overflow-y-auto bg-white shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3">
+              <h2 className="text-sm font-semibold text-slate-900">Guest details</h2>
+              <button type="button" onClick={() => setDetailsOpen(false)} className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Close details">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <DetailsPanel key={selected.id} conversation={selected} onChanged={load} />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

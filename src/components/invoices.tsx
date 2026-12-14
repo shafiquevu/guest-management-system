@@ -297,7 +297,7 @@ function InvoiceEditor({
   return (
     <div className="scroll-thin h-full overflow-y-auto print:h-auto print:overflow-visible">
       <style>{`@media print { @page { size: A4; margin: 10mm; } }`}</style>
-      <div className="mx-auto grid max-w-7xl gap-5 p-4 sm:p-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] print:block print:max-w-none print:p-0">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-5 p-4 max-md:p-3 sm:p-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] print:block print:max-w-none print:p-0">
         <div className="space-y-4 print:hidden">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <button onClick={onClose} className={btn.ghost}><ArrowLeft className="h-4 w-4" /> Invoices</button>
@@ -326,7 +326,7 @@ function InvoiceEditor({
             title={d.invoiceNo ?? "New invoice"}
             action={!readOnly && <button onClick={() => setPicking(true)} className={btn.ghost}><Search className="h-4 w-4" /> From a booking</button>}
           >
-            <fieldset disabled={readOnly} className="grid gap-3 sm:grid-cols-3">
+            <fieldset disabled={readOnly} className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <L label="Company">
                 <select value={d.companyId} onChange={(e) => {
                   const next = companies.find((c) => c.id === e.target.value);
@@ -708,7 +708,7 @@ function CompaniesPanel({
 
       {form ? (
         <Card title={form.id ? `Edit ${form.name}` : "New company"}>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {f("name", "Company name", { placeholder: "JAK's Homes Limited" })}
             {f("tradingAs", "Trading as", { placeholder: "Guests House Limited" })}
             {f("address", "Address", { area: true, placeholder: "58A East Reach\nTaunton, TA1 3EZ\nUnited Kingdom" })}

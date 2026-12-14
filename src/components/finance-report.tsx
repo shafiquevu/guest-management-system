@@ -145,7 +145,7 @@ export function FinanceReport() {
 
   return (
     <div className="scroll-thin h-full overflow-y-auto print:h-auto print:overflow-visible">
-      <div className="mx-auto max-w-6xl space-y-6 p-6">
+      <div className="mx-auto max-w-6xl space-y-6 p-6 max-md:space-y-4 max-md:p-3">
         <PageHeader
           title="Finance"
           subtitle={`${monthLabel(month)} · from GH Ledger, the same figures as your ledger dashboard`}
@@ -180,7 +180,7 @@ export function FinanceReport() {
               </div>
             )}
 
-            <div className={cx("grid gap-3 sm:grid-cols-2 lg:grid-cols-4", loading && "opacity-60")}>
+            <div className={cx("grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4", loading && "opacity-60")}>
               {tiles.map((x) => (
                 <div key={x.label} className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
                   <p className="text-xs font-medium text-slate-500">{x.label}</p>
@@ -247,7 +247,7 @@ export function FinanceReport() {
                 {report.platforms.length === 0 ? (
                   <p className="text-sm text-slate-500">No bookings this month.</p>
                 ) : (
-                  <table className="w-full text-sm tabular-nums">
+                  <div className="overflow-x-auto"><table className="w-full min-w-[420px] text-sm tabular-nums">
                     <thead className="text-left text-xs font-medium text-slate-500">
                       <tr>
                         <th className="pb-2">Platform</th>
@@ -268,12 +268,12 @@ export function FinanceReport() {
                         </tr>
                       ))}
                     </tbody>
-                  </table>
+                  </table></div>
                 )}
               </Card>
 
               <Card title="Last 12 months">
-                <table className="w-full text-sm tabular-nums">
+                <div className="overflow-x-auto"><table className="w-full min-w-[420px] text-sm tabular-nums">
                   <thead className="text-left text-xs font-medium text-slate-500">
                     <tr>
                       <th className="pb-2">Month</th>
@@ -295,13 +295,13 @@ export function FinanceReport() {
                       );
                     })}
                   </tbody>
-                </table>
+                </table></div>
               </Card>
             </div>
 
             <Card title={`Expenses (${report.expenses.length})`}>
               {isManager && (
-                <form onSubmit={addExpense} className="grid gap-2 sm:grid-cols-3 print:hidden">
+                <form onSubmit={addExpense} className="grid grid-cols-1 gap-2 sm:grid-cols-3 print:hidden">
                   <select value={form.property} onChange={(e) => setForm({ ...form, property: e.target.value })} className={field} aria-label="Property">
                     <option value="">General (no property)</option>
                     {report.properties.map((p) => <option key={p} value={p}>{p}</option>)}

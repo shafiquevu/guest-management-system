@@ -81,7 +81,7 @@ export function SavedReplies() {
 
   return (
     <div className="scroll-thin h-full overflow-y-auto">
-      <div className="mx-auto max-w-5xl space-y-6 p-6">
+      <div className="mx-auto max-w-5xl space-y-6 p-6 max-md:space-y-4 max-md:p-3">
         <PageHeader
           title="Saved replies"
           subtitle="Approved answers staff can insert into a reply with one click. Mark one for AI and the assistant may suggest it."
@@ -90,7 +90,7 @@ export function SavedReplies() {
 
         {editing && (
           <form onSubmit={save} className="space-y-4 rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <label className="block sm:col-span-3">
                 <span className="text-sm font-medium text-slate-700">Title (what the guest asks)</span>
                 <input value={form.question} onChange={(e) => setForm({ ...form, question: e.target.value })} placeholder="e.g. What is the Wi-Fi password?" className={cx(field, "mt-1")} />

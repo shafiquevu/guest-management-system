@@ -196,7 +196,7 @@ export function SettingsPanel() {
 
   return (
     <div className="scroll-thin h-full overflow-y-auto">
-      <div className="mx-auto max-w-5xl space-y-6 p-6">
+      <div className="mx-auto max-w-5xl space-y-6 p-6 max-md:space-y-4 max-md:p-3">
         <PageHeader title="Settings" subtitle="Channels, staff access and your account." />
 
         {notice && (
@@ -358,7 +358,7 @@ export function SettingsPanel() {
                         <td colSpan={4} className="px-4 pb-4 pt-0">
                           <form onSubmit={saveEdit} className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
                             <p className="mb-3 text-sm font-semibold text-slate-900">Edit {s.full_name}</p>
-                            <div className="grid gap-3 sm:grid-cols-3">
+                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                               <label className="block">
                                 <span className="mb-1 block text-xs font-medium text-slate-600">Full name</span>
                                 <input required value={editing.fullName} onChange={(e) => setEditing({ ...editing, fullName: e.target.value })} className={field} />
@@ -410,7 +410,7 @@ export function SettingsPanel() {
 
             <form onSubmit={createStaff} className="mt-4 border-t border-slate-100 pt-4">
               <p className="mb-3 flex items-center gap-1.5 text-sm font-medium text-slate-900"><UserPlus className="h-4 w-4" /> Add a staff member</p>
-              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
                 <input required placeholder="Full name" value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} className={field} />
                 <input required type="email" placeholder="Email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className={field} />
                 <select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value as Role })} className={field} aria-label="Role">

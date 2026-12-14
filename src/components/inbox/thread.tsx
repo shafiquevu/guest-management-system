@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { AlertCircle, BookOpen, Check, CheckCheck, CheckCircle2, ChevronLeft, ChevronRight, Clock, Download, ExternalLink, FileText, ImageOff, Paperclip, Reply, RotateCcw, Send, ShieldAlert, SmilePlus, Sparkles, X } from "lucide-react";
+import { AlertCircle, BookOpen, Check, CheckCheck, CheckCircle2, ChevronLeft, ChevronRight, Clock, Download, ExternalLink, FileText, ImageOff, Info, Paperclip, Reply, RotateCcw, Send, ShieldAlert, SmilePlus, Sparkles, X } from "lucide-react";
 import { useApp } from "@/components/app-shell";
 import { Avatar, btn, ChannelBadge, cx } from "@/components/ui";
 import { CATEGORY_LABEL, CHANNEL_LABEL, clock, dayLabel, messagePreview, parseMessage, type MessageImage } from "@/lib/format";
@@ -52,12 +52,15 @@ export function Thread({
   staff,
   onChanged,
   onBack,
+  onDetails,
 }: {
   conversation: ConversationRow;
   staff: StaffOption[];
   onChanged: () => void;
   /** Phones show one panel at a time: this goes back to the conversation list. */
   onBack?: () => void;
+  /** Screens too narrow for the guest panel: open it as a sheet. */
+  onDetails?: () => void;
 }) {
   const { supabase, api, canWrite, profile } = useApp();
   const [stored, setMessages] = useState<Message[]>([]);
@@ -456,12 +459,22 @@ export function Thread({
             {conversation.reservation?.confirmation_code ? ` · ${conversation.reservation.confirmation_code}` : ""}
           </p>
         </div>
+        {onDetails && (
+          <button
+            type="button"
+            onClick={onDetails}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50 xl:hidden"
+            title="Guest, booking and property details"
+          >
+            <Info className="h-4 w-4" /> Details
+          </button>
+        )}
         {canWrite && (
           <>
             <select
               value={conversation.assigned_to ?? ""}
               onChange={(e) => assign(e.target.value)}
-              className="max-w-40 rounded-lg border-0 bg-slate-50 py-1.5 pr-7 pl-2.5 text-xs text-slate-700 ring-1 ring-slate-200"
+              className="max-w-40 max-md:min-w-0 max-md:flex-1 rounded-lg border-0 bg-slate-50 py-1.5 pr-7 pl-2.5 text-xs text-slate-700 ring-1 ring-slate-200"
               aria-label="Assign conversation"
             >
               <option value="">Unassigned</option>
@@ -484,7 +497,7 @@ export function Thread({
 
       {/* AI read of the thread */}
       {conversation.status === "escalated" ? (
-        <div className="flex items-start gap-2.5 border-b border-red-200 bg-red-50 px-5 py-2.5 text-sm">
+        <div className="flex items-start gap-2.5 border-b border-red-200 bg-red-50 px-5 py-2.5 text-sm max-md:px-3">
           <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
           <div className="min-w-0 flex-1">
             <p className="font-medium text-red-800">Needs a manager{conversation.ai_flag ? `: ${conversation.ai_flag}` : ""}</p>
@@ -498,7 +511,7 @@ export function Thread({
         </div>
       ) : (
         conversation.ai_summary && (
-          <div className="flex items-start gap-2.5 border-b border-slate-200 bg-indigo-50/60 px-5 py-2 text-sm">
+          <div className="flex items-start gap-2.5 border-b border-slate-200 bg-indigo-50/60 px-5 py-2 text-sm max-md:px-3">
             <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-indigo-500" />
             <p className="min-w-0 flex-1 text-slate-700">
               {conversation.ai_category && conversation.ai_category !== "other" && (
@@ -516,7 +529,7 @@ export function Thread({
 
       {/* messages */}
       <div
-        className={cx("scroll-thin relative min-h-0 flex-1 overflow-y-auto py-4", isWa ? "bg-[#efeae2] px-[6%]" : "px-5")}
+        className={cx("scroll-thin relative min-h-0 flex-1 overflow-y-auto py-4", isWa ? "bg-[#efeae2] px-[6%] max-md:px-2" : "px-5 max-md:px-3")}
         style={isWa ? { backgroundImage: WA_WALLPAPER } : undefined}
       >
         {loaded && messages.length === 0 && <p className="text-center text-sm text-slate-500">No messages yet.</p>}
@@ -584,7 +597,7 @@ export function Thread({
                     <Avatar name={guestName} size="sm" />
                   </span>
                 )}
-                <div className={cx("group relative", isWa ? "max-w-[65%]" : "max-w-[72%]", m.direction === "outbound" && "items-end")}>
+                <div className={cx("group relative", isWa ? "max-w-[65%] max-md:max-w-[85%]" : "max-w-[72%] max-md:max-w-[88%]", m.direction === "outbound" && "items-end")}>
                   {canQuote(m) && (
                     <div
                       className={cx(
@@ -725,7 +738,7 @@ export function Thread({
 
       {/* composer */}
       {canWrite && canReply ? (
-        <form onSubmit={send} className={cx("border-t border-slate-200 px-5 py-3", isWa ? "bg-[#f0f2f5]" : "bg-white")}>
+        <form onSubmit={send} className={cx("border-t border-slate-200 px-5 py-3 max-md:px-2 max-md:py-2", isWa ? "bg-[#f0f2f5]" : "bg-white")}>
           {sendError && (
             <p className="mb-2 flex items-center gap-1.5 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
               <AlertCircle className="h-4 w-4" /> {sendError}
@@ -852,7 +865,7 @@ export function Thread({
                     }}
                   />
                   <button type="button" onClick={() => picker.current?.click()} className={btn.ghost} title={isEmail ? "Attach a file (up to 20 MB)" : "Attach a photo, video, voice note or file"}>
-                    <Paperclip className="h-4 w-4" /> Attach
+                    <Paperclip className="h-4 w-4" /> <span className="max-md:sr-only">Attach</span>
                   </button>
                 </>
               )}
@@ -862,13 +875,13 @@ export function Thread({
                 className={btn.ghost}
                 aria-expanded={showSaved}
               >
-                <BookOpen className="h-4 w-4" /> Saved replies
+                <BookOpen className="h-4 w-4" /> <span className="max-md:sr-only">Saved replies</span>
               </button>
               <button type="button" onClick={suggest} disabled={drafting} className={btn.ghost}>
-                <Sparkles className="h-4 w-4" /> {drafting ? "Drafting…" : "Suggest reply"}
+                <Sparkles className="h-4 w-4" /> <span className="max-md:sr-only">{drafting ? "Drafting…" : "Suggest reply"}</span>
               </button>
               {showSaved && (
-                <div className="scroll-thin absolute bottom-11 left-2 z-10 max-h-72 w-96 overflow-y-auto rounded-xl bg-white p-1 shadow-lg ring-1 ring-slate-200">
+                <div className="scroll-thin absolute bottom-11 left-2 z-10 max-h-72 w-96 max-w-[calc(100vw-6rem)] overflow-y-auto rounded-xl bg-white p-1 shadow-lg ring-1 ring-slate-200">
                   {saved.length === 0 && (
                     <p className="p-3 text-sm text-slate-500">No saved replies yet. Add them under Saved replies.</p>
                   )}
@@ -889,8 +902,8 @@ export function Thread({
                   ))}
                 </div>
               )}
-              <span className="ml-auto text-[11px] text-slate-400">Ctrl+Enter to send</span>
-              <button type="submit" disabled={sending || (!draft.trim() && !file)} className={btn.primary}>
+              <span className="ml-auto text-[11px] text-slate-400 max-md:hidden">Ctrl+Enter to send</span>
+              <button type="submit" disabled={sending || (!draft.trim() && !file)} className={cx(btn.primary, "max-md:ml-auto")}>
                 <Send className="h-4 w-4" />
                 {sending ? "Sending…" : "Send"}
               </button>

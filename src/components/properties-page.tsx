@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState, type FormEvent } from "react";
-import { Building2, Check, MapPin, Search } from "lucide-react";
+import { Building2, Check, ChevronLeft, MapPin, Search } from "lucide-react";
 import { useApp } from "@/components/app-shell";
 import { btn, cx, EmptyState, field } from "@/components/ui";
 import { useLoader } from "@/lib/use-loader";
@@ -84,8 +84,9 @@ export function PropertiesPage() {
   const filled = (p: Property) => EDITABLE.filter(([k]) => k !== "notes" && p[k]).length;
 
   return (
-    <div className="grid h-full grid-cols-[360px_minmax(0,1fr)]">
-      <section className="flex min-h-0 flex-col border-r border-slate-200 bg-white">
+    // Phones: the list, or one property with a Back button (same as the inbox).
+    <div className="grid h-full grid-cols-[360px_minmax(0,1fr)] max-lg:grid-cols-[300px_minmax(0,1fr)] max-md:grid-cols-1">
+      <section className={cx("flex min-h-0 flex-col border-r border-slate-200 bg-white", selected && "max-md:hidden")}>
         <div className="space-y-3 border-b border-slate-100 p-4">
           <div className="flex items-center justify-between">
             <h1 className="text-lg font-semibold tracking-tight text-slate-900">Properties</h1>
@@ -124,15 +125,22 @@ export function PropertiesPage() {
         </ul>
       </section>
 
-      <section className="scroll-thin relative min-h-0 overflow-y-auto bg-slate-50">
+      <section className={cx("scroll-thin relative min-h-0 overflow-y-auto bg-slate-50", !selected && "max-md:hidden")}>
         {!selected ? (
           <EmptyState icon={<Building2 className="h-5 w-5" />} title="Select a property" text="Add the details staff need when guests ask: Wi-Fi, check-in, parking and house rules." />
         ) : (
-          <form onSubmit={save} className="mx-auto max-w-3xl space-y-5 p-6">
+          <form onSubmit={save} className="mx-auto max-w-3xl space-y-5 p-6 max-md:p-3">
+            <button
+              type="button"
+              onClick={() => setSelectedId(null)}
+              className="-ml-1 inline-flex items-center gap-1 rounded-lg px-1.5 py-1 text-sm font-medium text-slate-600 hover:bg-slate-100 md:hidden"
+            >
+              <ChevronLeft className="h-4 w-4" /> All properties
+            </button>
             <div>
               <h2 className="text-xl font-semibold tracking-tight text-slate-900">{selected.name}</h2>
-              <p className="mt-1 flex items-center gap-1 text-sm text-slate-500">
-                <MapPin className="h-4 w-4" />
+              <p className="mt-1 flex flex-wrap items-center gap-1 text-sm text-slate-500">
+                <MapPin className="h-4 w-4 shrink-0" />
                 {[selected.address, selected.city, selected.postcode].filter(Boolean).join(", ") || "No address"}
                 {selected.external_id && <span className="ml-2 text-xs text-slate-400">Beds24 #{selected.external_id}</span>}
               </p>
@@ -147,7 +155,7 @@ export function PropertiesPage() {
             )}
 
             <div className="space-y-4 rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {EDITABLE.filter(([, , kind]) => kind === "input").map(([key, label]) => (
                   <label key={key} className="block">
                     <span className="text-sm font-medium text-slate-700">{label}</span>
