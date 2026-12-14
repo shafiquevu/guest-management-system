@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { AlarmClock, Plus, User, X } from "lucide-react";
+import Link from "next/link";
+import { AlarmClock, MessageSquareText, Plus, User, X } from "lucide-react";
 import { useApp } from "@/components/app-shell";
-import { Avatar, btn, Chip, cx, field, PageHeader, Tabs } from "@/components/ui";
+import { Avatar, btn, ChannelBadge, Chip, cx, field, PageHeader, Tabs } from "@/components/ui";
 import { dateTime } from "@/lib/format";
 import { useLoader } from "@/lib/use-loader";
 
@@ -20,7 +21,20 @@ type Task = {
   created_at: string;
   property: { name: string } | null;
   guest: { full_name: string } | null;
+  // The chat the task came from: platform, who wrote, and a way back to it.
+  conversation: {
+    id: string;
+    channel: string;
+    subject: string | null;
+    guest: { full_name: string | null; phone: string | null; email: string | null } | null;
+  } | null;
 };
+
+/** Who wrote in: name, else the WhatsApp number or email address. */
+function sender(t: Task): string | null {
+  const g = t.conversation?.guest;
+  return g?.full_name || g?.phone || g?.email || t.guest?.full_name || t.conversation?.subject || null;
+}
 
 const COLUMNS: { key: Status[]; label: string; target: Status }[] = [
   { key: ["open", "overdue"], label: "To do", target: "open" },
@@ -54,7 +68,7 @@ export function TasksBoard() {
     const since = new Date(Date.now() - 14 * 86400000).toISOString();
     let q = supabase
       .from("tasks")
-      .select("id, title, description, category, priority, status, assigned_to, due_at, created_at, property:properties(name), guest:guests(full_name)")
+      .select("id, title, description, category, priority, status, assigned_to, due_at, created_at, property:properties(name), guest:guests(full_name), conversation:conversations(id, channel, subject, guest:guests(full_name, phone, email))")
       .neq("status", "cancelled")
       .or(`status.neq.completed,completed_at.gte.${since}`)
       .order("due_at", { ascending: true, nullsFirst: false })
@@ -224,8 +238,24 @@ export function TasksBoard() {
                       {t.category.startsWith("ai_") && <Chip className="bg-indigo-50 text-indigo-700">From AI</Chip>}
                       <Chip className={PRIORITY[t.priority]}>{t.priority}</Chip>
                     </div>
-                    {(t.guest || t.property) && (
-                      <p className="mt-1 truncate text-xs text-slate-500">{[t.guest?.full_name, t.property?.name].filter(Boolean).join(" · ")}</p>
+                    {t.conversation ? (
+                      <div className="mt-2 flex items-center gap-2">
+                        <ChannelBadge channel={t.conversation.channel} />
+                        <span className="min-w-0 flex-1 truncate text-xs text-slate-600">
+                          {[sender(t), t.property?.name].filter(Boolean).join(" · ") || "Unknown sender"}
+                        </span>
+                        <Link
+                          href={`/inbox?c=${t.conversation.id}`}
+                          className="inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-1 text-xs font-medium text-indigo-600 hover:bg-indigo-50"
+                          title="Open the conversation this task came from"
+                        >
+                          <MessageSquareText className="h-3.5 w-3.5" /> Open chat
+                        </Link>
+                      </div>
+                    ) : (
+                      (t.guest || t.property) && (
+                        <p className="mt-1 truncate text-xs text-slate-500">{[t.guest?.full_name, t.property?.name].filter(Boolean).join(" · ")}</p>
+                      )
                     )}
                     {t.due_at && (
                       <p className={cx("mt-2 flex items-center gap-1 text-xs", overdue(t) ? "font-medium text-red-600" : "text-slate-500")}>

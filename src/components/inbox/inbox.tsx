@@ -308,9 +308,11 @@ export function Inbox() {
     sentBy === profile.id ? "You" : (staffName(sentBy)?.split(" ")[0] ?? "Host");
 
   return (
-    <div className="grid h-full grid-cols-[360px_minmax(0,1fr)_340px] max-xl:grid-cols-[340px_minmax(0,1fr)]">
+    // Phones: one panel at a time (list, or the open chat with a Back button).
+    // Two fixed columns squeezed the chat off-screen, so tapping a guest looked dead.
+    <div className="grid h-full grid-cols-[360px_minmax(0,1fr)_340px] max-xl:grid-cols-[340px_minmax(0,1fr)] max-md:grid-cols-1">
       {/* ── list ── */}
-      <section className="flex min-h-0 flex-col border-r border-slate-200 bg-white">
+      <section className={cx("flex min-h-0 flex-col border-r border-slate-200 bg-white", selected && "max-md:hidden")}>
         <div className="space-y-3 border-b border-slate-100 p-4">
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
@@ -550,9 +552,9 @@ export function Inbox() {
       </section>
 
       {/* ── thread ── */}
-      <section className="flex min-h-0 flex-col bg-slate-50">
+      <section className={cx("flex min-h-0 flex-col bg-slate-50", !selected && "max-md:hidden")}>
         {selected ? (
-          <Thread key={selected.id} conversation={selected} staff={staff} onChanged={load} />
+          <Thread key={selected.id} conversation={selected} staff={staff} onChanged={load} onBack={() => setSelectedId(null)} />
         ) : (
           <EmptyState
             icon={<MessageSquareText className="h-5 w-5" />}

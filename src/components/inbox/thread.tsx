@@ -51,10 +51,13 @@ export function Thread({
   conversation,
   staff,
   onChanged,
+  onBack,
 }: {
   conversation: ConversationRow;
   staff: StaffOption[];
   onChanged: () => void;
+  /** Phones show one panel at a time: this goes back to the conversation list. */
+  onBack?: () => void;
 }) {
   const { supabase, api, canWrite, profile } = useApp();
   const [stored, setMessages] = useState<Message[]>([]);
@@ -431,7 +434,17 @@ export function Thread({
   return (
     <>
       {/* header */}
-      <div className="flex items-center gap-3 border-b border-slate-200 bg-white px-5 py-3">
+      <div className="flex items-center gap-3 border-b border-slate-200 bg-white px-5 py-3 max-md:flex-wrap max-md:gap-2 max-md:px-3">
+        {onBack && (
+          <button
+            type="button"
+            onClick={onBack}
+            className="-ml-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 md:hidden"
+            aria-label="Back to conversations"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+        )}
         <Avatar name={guestName} />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
