@@ -14,8 +14,10 @@ import {
   Inbox as InboxIcon,
   LayoutDashboard,
   LogOut,
+  Menu,
   Settings as SettingsIcon,
   Wallet,
+  X,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { Avatar, cx } from "@/components/ui";
@@ -67,6 +69,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [counts, setCounts] = useState({ unread: 0, tasks: 0 });
+  // Phones: the "More" sheet behind the bottom tab bar.
+  const [moreOpen, setMoreOpen] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -194,13 +198,20 @@ export function AppShell({ children }: { children: ReactNode }) {
     { href: "/settings", label: "Settings", icon: SettingsIcon },
   ];
 
+  // Phones: four main pages in a bottom tab bar (like WhatsApp), the rest under "More".
+  const TAB_HREFS = ["/dashboard", "/inbox", "/tasks", "/properties"];
+  const tabs = nav.filter((n) => TAB_HREFS.includes(n.href));
+  const more = nav.filter((n) => !TAB_HREFS.includes(n.href));
+  const moreActive = more.some((n) => pathname.startsWith(n.href));
+  const badge = (n: number) => (n > 99 ? "99+" : String(n));
+
   return (
     <AppContext value={value}>
-      <div className="fixed inset-0 flex overflow-hidden print:static print:block print:overflow-visible">
-        <aside className="flex w-60 shrink-0 flex-col border-r border-slate-200 bg-white max-md:w-16 print:hidden">
+      <div className="fixed inset-0 flex overflow-hidden max-md:flex-col print:static print:block print:overflow-visible">
+        <aside className="flex w-60 shrink-0 flex-col border-r border-slate-200 bg-white max-md:hidden print:hidden">
           <div className="flex h-14 items-center gap-2.5 border-b border-slate-100 px-4">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-sm font-bold text-white">G</span>
-            <span className="font-semibold tracking-tight text-slate-900 max-md:hidden">Guest Inbox</span>
+            <span className="font-semibold tracking-tight text-slate-900">Guest Inbox</span>
           </div>
           <nav className="flex-1 space-y-0.5 p-2">
             {nav.map((item) => {
@@ -217,11 +228,11 @@ export function AppShell({ children }: { children: ReactNode }) {
                   )}
                 >
                   <Icon className="h-[18px] w-[18px] shrink-0" />
-                  <span className="flex-1 max-md:hidden">{item.label}</span>
+                  <span className="flex-1">{item.label}</span>
                   {!!item.count && (
                     <span
                       className={cx(
-                        "rounded-full px-1.5 py-0.5 text-[11px] font-semibold max-md:hidden",
+                        "rounded-full px-1.5 py-0.5 text-[11px] font-semibold",
                         active ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-700",
                       )}
                     >
@@ -235,7 +246,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="border-t border-slate-100 p-3">
             <div className="flex items-center gap-2.5">
               <Avatar name={profile.full_name} src={profile.avatar_url} size="sm" />
-              <div className="min-w-0 flex-1 max-md:hidden">
+              <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium text-slate-900">{profile.full_name}</p>
                 <p className="text-xs text-slate-500">{ROLE_LABEL[profile.role]}</p>
               </div>
@@ -250,7 +261,93 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
           </div>
         </aside>
-        <main className="relative min-w-0 flex-1 overflow-hidden print:overflow-visible">{children}</main>
+
+        <main className="relative min-h-0 min-w-0 flex-1 overflow-hidden print:overflow-visible">{children}</main>
+
+        {/* phones: bottom tab bar */}
+        <nav className="flex shrink-0 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden print:hidden">
+          {tabs.map((item) => {
+            const active = pathname.startsWith(item.href);
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setMoreOpen(false)}
+                className={cx("relative flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-medium", active ? "text-indigo-700" : "text-slate-500")}
+              >
+                <Icon className="h-5 w-5" />
+                {item.label}
+                {!!item.count && (
+                  <span className="absolute top-1 left-1/2 ml-1.5 min-w-4 rounded-full bg-indigo-600 px-1 text-center text-[10px] leading-4 font-semibold text-white">
+                    {badge(item.count)}
+                  </span>
+                )}
+              </Link>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() => setMoreOpen(true)}
+            className={cx("flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-medium", moreActive ? "text-indigo-700" : "text-slate-500")}
+          >
+            <Menu className="h-5 w-5" />
+            More
+          </button>
+        </nav>
+
+        {/* phones: the rest of the pages, the signed-in person and Sign out */}
+        {moreOpen && (
+          <div className="fixed inset-0 z-50 flex items-end bg-slate-900/40 md:hidden" onClick={() => setMoreOpen(false)}>
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="More pages"
+              className="w-full rounded-t-2xl bg-white pb-[env(safe-area-inset-bottom)] shadow-xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center gap-3 border-b border-slate-100 px-4 py-3">
+                <Avatar name={profile.full_name} src={profile.avatar_url} size="sm" />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium text-slate-900">{profile.full_name}</p>
+                  <p className="text-xs text-slate-500">{ROLE_LABEL[profile.role]}</p>
+                </div>
+                <button type="button" onClick={() => setMoreOpen(false)} className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Close">
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+              <div className="grid grid-cols-3 gap-1 p-3">
+                {more.map((item) => {
+                  const active = pathname.startsWith(item.href);
+                  const Icon = item.icon;
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setMoreOpen(false)}
+                      className={cx(
+                        "flex flex-col items-center gap-1.5 rounded-xl px-2 py-3 text-xs font-medium",
+                        active ? "bg-indigo-50 text-indigo-700" : "text-slate-700 hover:bg-slate-50",
+                      )}
+                    >
+                      <Icon className="h-5 w-5" />
+                      {item.label}
+                    </Link>
+                  );
+                })}
+              </div>
+              <div className="border-t border-slate-100 p-3">
+                <button
+                  type="button"
+                  onClick={() => supabase.auth.signOut()}
+                  className="flex w-full items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-medium text-red-600 hover:bg-red-50"
+                >
+                  <LogOut className="h-4 w-4" /> Sign out
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </AppContext>
   );
